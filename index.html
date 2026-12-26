@@ -529,14 +529,24 @@ function closeSignup(){
 document.addEventListener('keydown', function(e){
   if(e.key==='Escape') closeSignup();
 });
+function buildRecordLink(form){
+  function v(n){ return ((form.elements[n] && form.elements[n].value) || '').trim().slice(0, 300); }
+  var rec = {n: v('signup_name'), u: v('signup_university'), i: v('signup_interest'), p: v('signup_phone'), e: v('signup_email')};
+  var bytes = new TextEncoder().encode(JSON.stringify(rec)), bin = '';
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  var code = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return 'https://www.advikbiotechlab.com/print.html#r=' + code;
+}
 function sendSignup(e){
   e.preventDefault();
   var form = e.target, btn = document.getElementById('signupBtn'), msg = document.getElementById('signupMsg');
   btn.disabled = true; btn.textContent = 'Sending...';
+  var data = new FormData(form);
+  try{ data.append('printable_record_link', buildRecordLink(form)); }catch(err){}
   fetch('https://formspree.io/f/xppqabdd', {
     method: 'POST',
     headers: {'Accept': 'application/json'},
-    body: new FormData(form)
+    body: data
   }).then(function(res){
     if(res.ok){
       msg.textContent = "Thanks! We've received your details \u2014 we'll get back to you soon.";
